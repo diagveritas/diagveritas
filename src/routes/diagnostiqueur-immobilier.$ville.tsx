@@ -418,6 +418,27 @@ function CityPage() {
         </div>
       </section>
 
+      {city.departmentCode !== "60" && (
+        <section className="mx-auto max-w-5xl px-4 pt-20 sm:px-6 lg:px-8">
+          <h2 className="font-display text-2xl text-foreground sm:text-3xl">
+            Copropriétés à {city.name} : PPPT, DTG et DPE collectif
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Syndics et conseils syndicaux de {city.name} ({city.departmentCode}) : nous réalisons les
+            missions réglementaires de votre immeuble.
+          </p>
+          <ul className="mt-5 flex flex-wrap gap-3">
+            {[["pppt", `PPPT à ${city.name}`], ["dtg", `DTG à ${city.name}`], ["dpe-immeuble", `DPE collectif à ${city.name}`]].map(([slug, name]) => (
+              <li key={slug}>
+                <Link to="/diagnostics/$slug" params={{ slug }} className="inline-block rounded-full border border-gold/40 px-4 py-2 text-xs uppercase tracking-widest text-gold hover:bg-gold/10">
+                  {name} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* CTA */}
       <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="rounded-sm border border-gold/30 bg-gradient-to-br from-card to-background p-10 text-center sm:p-14">

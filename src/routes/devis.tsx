@@ -4,9 +4,11 @@ import { z } from "zod";
 import { Send, ShieldCheck, AlertCircle, Loader2 } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
 import { CONTACT, DIAGNOSTICS } from "@/lib/diagnostics-data";
+import { CONSTRUCTION_PERIODS, COPRO_SLUGS } from "@/lib/copro-content";
 import { track } from "@/lib/track";
 
 export const Route = createFileRoute("/devis")({
+  validateSearch: z.object({ diagnostics: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Devis diagnostic immobilier gratuit | DIAG VERITAS" },
@@ -34,6 +36,14 @@ const schema = z.object({
   propertyType: z.string().min(1, "Type de bien requis"),
   surface: z.string().max(20).optional(),
   address: z.string().trim().min(5, "Adresse requise").max(255),
+  constructionPeriod: z.enum(CONSTRUCTION_PERIODS, {
+    errorMap: () => ({ message: "Année de construction requise" }),
+  }),
+  constructionYear: z
+    .string()
+    .trim()
+    .regex(/^(1[5-9]\d\d|20\d\d)?$/, "Année invalide (ex. 1972)")
+    .optional(),
   diagnostics: z.array(z.string()).min(1, "Sélectionnez au moins un diagnostic"),
   message: z.string().max(1000).optional(),
 });
@@ -43,24 +53,36 @@ function DevisPage() {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [preselected, setPreselected] = useState<Set<string> | null>(null);
+  const search = Route.useSearch();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      setPreselected(new Set());
-      return;
-    }
-    const params = new URLSearchParams(window.location.search);
-    const raw = params.get("diagnostics");
-    const slugs = raw ? raw.split(",").map((s) => s.trim()).filter(Boolean) : [];
-    setPreselected(
-      new Set(
-        DIAGNOSTICS.filter((d) => slugs.includes(d.slug)).map((d) =>
-          d.name.split("—")[0].trim(),
-        ),
-      ),
-    );
-  }, []);
+    const slugs = (search.diagnostics ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    const names = DIAGNOSTICS.filter((d) => slugs.includes(d.slug)).map((d) => label(d.slug));
+    if (slugs.includes(TERTIAIRE_SLUG)) names.push(TERTIAIRE);
+    setSelected(new Set(names));
+  }, [search.diagnostics]);
+
+  const coproNames = COPRO_SLUGS.map((x) => label(x));
+  const showCopro = coproNames.some((n) => selected.has(n));
+  const comboNames = [label("pppt"), label("dpe-immeuble")];
+  const comboChecked = comboNames.every((n) => selected.has(n));
+
+  function toggle(name: string, on: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(name);
+      else next.delete(name);
+      return next;
+    });
+  }
+  function toggleCombo(on: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      comboNames.forEach((n) => (on ? next.add(n) : next.delete(n)));
+      return next;
+    });
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -77,6 +99,8 @@ function DevisPage() {
       phone: (fd.get("phone") || "") as string,
       propertyType: (fd.get("propertyType") || "") as string,
       surface: (fd.get("surface") || "") as string,
+      constructionPeriod: (fd.get("constructionPeriod") || "") as string,
+      constructionYear: (fd.get("constructionYear") || "") as string,
       address: (fd.get("address") || "") as string,
       diagnostics: fd.getAll("diagnostics") as string[],
       message: (fd.get("message") || "") as string,
@@ -113,7 +137,20 @@ function DevisPage() {
           "Type de bien": d.propertyType,
           "Surface (m²)": d.surface || "non précisée",
           "Adresse du bien": d.address,
+          "Année de construction": d.constructionYear
+            ? `${d.constructionPeriod} (année exacte : ${d.constructionYear})`
+            : d.constructionPeriod,
           "Diagnostics demandés": d.diagnostics.join(", "),
+          ...(comboChecked ? { "Offre": "PPPT + DPE collectif" } : {}),
+          ...(showCopro
+            ? {
+                "Copro — lots principaux": (fd.get("coproLots") as string) || "non précisé",
+                "Copro — bâtiments": (fd.get("coproBuildings") as string) || "non précisé",
+                "Copro — étages": (fd.get("coproFloors") as string) || "non précisé",
+                "Copro — chauffage": (fd.get("coproHeating") as string) || "non précisé",
+                "Copro — syndic": (fd.get("coproSyndic") as string) || "non précisé",
+              }
+            : {}),
           Message: d.message || "(aucun)",
         }),
       });
@@ -122,7 +159,7 @@ function DevisPage() {
         throw new Error("send_failed");
       }
       setSent(true);
-      track("quote_submit", { diagnostics: d.diagnostics.length, propertyType: d.propertyType });
+      track("quote_submit", { diagnostics: d.diagnostics.length, propertyType: d.propertyType, copro: showCopro });
     } catch {
       setSubmitError(
         "L'envoi a échoué. Merci de réessayer dans un instant ou de nous appeler au " +
@@ -229,6 +266,28 @@ function DevisPage() {
                     <div className="mt-1 text-xs text-destructive">{errors.propertyType}</div>
                   )}
                 </div>
+                <div>
+                  <label htmlFor="devis-constructionPeriod" className="block text-xs uppercase tracking-widest text-gold">
+                    Année de construction du bien *
+                  </label>
+                  <select
+                    id="devis-constructionPeriod"
+                    name="constructionPeriod"
+                    defaultValue=""
+                    required
+                    aria-invalid={errors.constructionPeriod ? true : undefined}
+                    className={selectCls}
+                  >
+                    <option value="">Sélectionnez</option>
+                    {CONSTRUCTION_PERIODS.map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                  {errors.constructionPeriod && (
+                    <div className="mt-1 text-xs text-destructive">{errors.constructionPeriod}</div>
+                  )}
+                </div>
+                <Field label="Année exacte (si connue)" name="constructionYear" error={errors.constructionYear} />
                 <Field label="Surface (m²)" name="surface" error={errors.surface} />
                 <Field
                   label="Adresse du bien"
@@ -242,26 +301,47 @@ function DevisPage() {
             <div>
               <h3 className="font-display text-lg text-gold">Diagnostics souhaités</h3>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {DIAGNOSTICS.map((d) => (
-                  <label
-                    key={`${d.slug}-${preselected ? "ready" : "init"}`}
-                    className="flex cursor-pointer items-start gap-3 rounded-sm border border-gold/20 bg-background p-4 text-sm transition-colors hover:border-gold/60"
-                  >
+                {[...DIAGNOSTICS.map((d) => label(d.slug)), TERTIAIRE].map((name) => (
+                  <label key={name} className={checkCls}>
                     <input
                       type="checkbox"
                       name="diagnostics"
-                      value={d.name.split("—")[0].trim()}
-                      defaultChecked={preselected?.has(d.name.split("—")[0].trim()) ?? false}
+                      value={name}
+                      checked={selected.has(name)}
+                      onChange={(e) => toggle(name, e.target.checked)}
                       className="mt-0.5 h-4 w-4 accent-[var(--gold)]"
                     />
-                    <span className="text-foreground/90">{d.name.split("—")[0].trim()}</span>
+                    <span className="text-foreground/90">{name}</span>
                   </label>
                 ))}
+                <label className={`${checkCls} border-gold/50 sm:col-span-2`}>
+                  <input
+                    type="checkbox"
+                    checked={comboChecked}
+                    onChange={(e) => toggleCombo(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--gold)]"
+                  />
+                  <span className="text-gold">Offre PPPT + DPE collectif</span>
+                </label>
               </div>
               {errors.diagnostics && (
                 <div className="mt-2 text-xs text-destructive">{errors.diagnostics}</div>
               )}
             </div>
+
+            {showCopro && (
+              <div>
+                <h3 className="font-display text-lg text-gold">Votre copropriété</h3>
+                <p className="mt-1 text-xs text-muted-foreground">Répondez « Inconnu » si vous n'avez pas l'information.</p>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Field label="Nombre de lots principaux" name="coproLots" />
+                  <Field label="Nombre de bâtiments" name="coproBuildings" />
+                  <Field label="Nombre d'étages" name="coproFloors" />
+                  <SelectField label="Chauffage" name="coproHeating" options={["Collectif", "Individuel", "Mixte", "Inconnu"]} />
+                  <SelectField label="Syndic" name="coproSyndic" options={["Professionnel", "Bénévole", "Coopératif", "Inconnu"]} />
+                </div>
+              </div>
+            )}
 
             <div>
               <label
@@ -300,6 +380,34 @@ function DevisPage() {
           </form>
         )}
       </section>
+    </div>
+  );
+}
+
+const TERTIAIRE = "Local commercial / Diagnostics tertiaires";
+const TERTIAIRE_SLUG = "tertiaire";
+const selectCls =
+  "mt-2 w-full rounded-sm border border-gold/30 bg-background px-4 py-3 text-sm text-foreground focus:border-gold focus:outline-none";
+const checkCls =
+  "flex cursor-pointer items-start gap-3 rounded-sm border border-gold/20 bg-background p-4 text-sm transition-colors hover:border-gold/60";
+
+function label(slug: string) {
+  const d = DIAGNOSTICS.find((x) => x.slug === slug);
+  return d ? d.name.split("—")[0].trim() : slug;
+}
+
+function SelectField({ label: text, name, options }: { label: string; name: string; options: string[] }) {
+  return (
+    <div>
+      <label htmlFor={`devis-${name}`} className="block text-xs uppercase tracking-widest text-gold">
+        {text}
+      </label>
+      <select id={`devis-${name}`} name={name} defaultValue="" className={selectCls}>
+        <option value="">Sélectionnez</option>
+        {options.map((o) => (
+          <option key={o}>{o}</option>
+        ))}
+      </select>
     </div>
   );
 }

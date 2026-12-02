@@ -3,6 +3,7 @@ import { Phone, ShieldCheck, Award, Clock, MapPin, ArrowRight, Star, Compass, He
 import heroImage from "@/assets/hero.jpg";
 import { SectionHeading } from "@/components/section-heading";
 import { CallbackCta } from "@/components/callback-cta";
+import { CoproSection } from "@/components/copro-section";
 import { GUIDES } from "@/lib/guides-data";
 import { CONTACT, DIAGNOSTICS } from "@/lib/diagnostics-data";
 import { CITIES } from "@/lib/cities-data";
@@ -23,7 +24,7 @@ const HOME_FAQ = [
   },
   {
     q: "Vos diagnostics sont-ils opposables devant un notaire ?",
-    a: "Oui. DIAG VERITAS est certifié par Bureau Veritas Certification, organisme accrédité COFRAC, et couvert par une assurance responsabilité civile professionnelle conforme à l'article L. 271-6 du Code de la construction et de l'habitation. Nos rapports sont donc directement recevables par les notaires, agences et locataires.",
+    a: "Oui. DIAG VERITAS est certifié par Bureau Veritas Certification, organisme de certification accrédité par le COFRAC, et couvert par une assurance responsabilité civile professionnelle conforme à l'article L. 271-6 du Code de la construction et de l'habitation. Nos rapports sont donc directement recevables par les notaires, agences et locataires.",
   },
   {
     q: "Intervenez-vous dans l'Oise et à Paris sans frais supplémentaires ?",
@@ -83,7 +84,7 @@ const REASONS = [
   {
     icon: ShieldCheck,
     title: "Certifié Bureau Veritas",
-    text: "Toutes nos certifications sont à jour et vérifiables auprès des organismes accrédités COFRAC.",
+    text: "Diagnostiqueur certifié par un organisme de certification accrédité COFRAC. Certifications à jour et vérifiables.",
   },
   {
     icon: Award,
@@ -148,7 +149,7 @@ function Index() {
               <span className="gold-gradient-text">certifiés & rapides</span>
             </h1>
             <p className="mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-              DIAG VERITAS accompagne particuliers, agences et notaires en Île-de-France et
+              DIAG VERITAS accompagne particuliers, agences, notaires et syndics de copropriété en Île-de-France et
               dans l'Oise. DPE, amiante, plomb, électricité, gaz, termites, ERP, Loi Boutin
               et Loi Carrez — réalisés avec précision par un diagnostiqueur certifié.
             </p>
@@ -194,7 +195,7 @@ function Index() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-10 gap-y-4 px-4 py-8 sm:px-6 lg:px-8">
           {[
             "Certifié Bureau Veritas",
-            "Accrédité COFRAC",
+            "Certification sous accréditation COFRAC",
             "Assurance RC Pro AXA",
             "Norme NF X 46-020",
             "Méthode 3CL-DPE 2021",
@@ -240,6 +241,13 @@ function Index() {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      {/* COPROPRIÉTÉS */}
+      <section className="border-y border-gold/15 bg-card/40">
+        <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <CoproSection source="home:copro" />
         </div>
       </section>
 

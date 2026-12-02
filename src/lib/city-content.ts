@@ -32,7 +32,7 @@ export function cityFaq(city: City) {
     },
     {
       q: `Êtes-vous certifié pour intervenir à ${city.name} ?`,
-      a: `Oui. DIAG VERITAS est certifié Bureau Veritas pour l'ensemble des diagnostics réglementaires, accrédité COFRAC et couvert par une assurance responsabilité civile professionnelle conforme à la législation. Nos rapports sont opposables et directement transmissibles à votre notaire ou à votre agence de ${city.name}.`,
+      a: `Oui. DIAG VERITAS est certifié par Bureau Veritas Certification, organisme accrédité COFRAC, pour l'ensemble des diagnostics réglementaires, et couvert par une assurance responsabilité civile professionnelle conforme à la législation. Nos rapports sont opposables et directement transmissibles à votre notaire ou à votre agence de ${city.name}.`,
     },
     {
       q: `Comment obtenir un devis pour un bien à ${city.name} ?`,

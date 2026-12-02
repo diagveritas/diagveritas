@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CoproprietesRouteImport } from './routes/coproprietes'
 import { Route as DevisRouteImport } from './routes/devis'
 import { Route as DiagnosticsRouteImport } from './routes/diagnostics'
+import { Route as InterventionsCoproprieteRouteImport } from './routes/interventions-copropriete'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
 import { Route as SimulateurRouteImport } from './routes/simulateur'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -41,6 +43,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoproprietesRoute = CoproprietesRouteImport.update({
+  id: '/coproprietes',
+  path: '/coproprietes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevisRoute = DevisRouteImport.update({
   id: '/devis',
   path: '/devis',
@@ -51,6 +58,12 @@ const DiagnosticsRoute = DiagnosticsRouteImport.update({
   path: '/diagnostics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InterventionsCoproprieteRoute =
+  InterventionsCoproprieteRouteImport.update({
+    id: '/interventions-copropriete',
+    path: '/interventions-copropriete',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
   id: '/mentions-legales',
   path: '/mentions-legales',
@@ -113,8 +126,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/contact': typeof ContactRoute
+  '/coproprietes': typeof CoproprietesRoute
   '/devis': typeof DevisRoute
   '/diagnostics': typeof DiagnosticsRouteWithChildren
+  '/interventions-copropriete': typeof InterventionsCoproprieteRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/simulateur': typeof SimulateurRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -131,7 +146,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/contact': typeof ContactRoute
+  '/coproprietes': typeof CoproprietesRoute
   '/devis': typeof DevisRoute
+  '/interventions-copropriete': typeof InterventionsCoproprieteRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/simulateur': typeof SimulateurRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -149,8 +166,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/a-propos': typeof AProposRoute
   '/contact': typeof ContactRoute
+  '/coproprietes': typeof CoproprietesRoute
   '/devis': typeof DevisRoute
   '/diagnostics': typeof DiagnosticsRouteWithChildren
+  '/interventions-copropriete': typeof InterventionsCoproprieteRoute
   '/mentions-legales': typeof MentionsLegalesRoute
   '/simulateur': typeof SimulateurRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -169,8 +188,10 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/contact'
+    | '/coproprietes'
     | '/devis'
     | '/diagnostics'
+    | '/interventions-copropriete'
     | '/mentions-legales'
     | '/simulateur'
     | '/sitemap.xml'
@@ -187,7 +208,9 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/contact'
+    | '/coproprietes'
     | '/devis'
+    | '/interventions-copropriete'
     | '/mentions-legales'
     | '/simulateur'
     | '/sitemap.xml'
@@ -204,8 +227,10 @@ export interface FileRouteTypes {
     | '/'
     | '/a-propos'
     | '/contact'
+    | '/coproprietes'
     | '/devis'
     | '/diagnostics'
+    | '/interventions-copropriete'
     | '/mentions-legales'
     | '/simulateur'
     | '/sitemap.xml'
@@ -223,8 +248,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AProposRoute: typeof AProposRoute
   ContactRoute: typeof ContactRoute
+  CoproprietesRoute: typeof CoproprietesRoute
   DevisRoute: typeof DevisRoute
   DiagnosticsRoute: typeof DiagnosticsRouteWithChildren
+  InterventionsCoproprieteRoute: typeof InterventionsCoproprieteRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
   SimulateurRoute: typeof SimulateurRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -259,6 +286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/coproprietes': {
+      id: '/coproprietes'
+      path: '/coproprietes'
+      fullPath: '/coproprietes'
+      preLoaderRoute: typeof CoproprietesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/devis': {
       id: '/devis'
       path: '/devis'
@@ -271,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/diagnostics'
       fullPath: '/diagnostics'
       preLoaderRoute: typeof DiagnosticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interventions-copropriete': {
+      id: '/interventions-copropriete'
+      path: '/interventions-copropriete'
+      fullPath: '/interventions-copropriete'
+      preLoaderRoute: typeof InterventionsCoproprieteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mentions-legales': {
@@ -371,8 +412,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AProposRoute: AProposRoute,
   ContactRoute: ContactRoute,
+  CoproprietesRoute: CoproprietesRoute,
   DevisRoute: DevisRoute,
   DiagnosticsRoute: DiagnosticsRouteWithChildren,
+  InterventionsCoproprieteRoute: InterventionsCoproprieteRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
   SimulateurRoute: SimulateurRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

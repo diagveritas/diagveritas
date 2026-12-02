@@ -59,6 +59,19 @@ export function SiteFooter() {
           </div>
 
           <div>
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-gold">Copropriétés</h3>
+            <ul className="mt-5 mb-10 space-y-2 text-sm text-muted-foreground">
+              {[["pppt", "PPPT copropriété"], ["dtg", "DTG — Diagnostic Technique Global"], ["dpe-immeuble", "DPE collectif / immeuble"]].map(([slug, name]) => (
+                <li key={slug}>
+                  <Link to="/diagnostics/$slug" params={{ slug }} className="transition-colors hover:text-gold">
+                    {name}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link to="/coproprietes" className="transition-colors hover:text-gold">Espace copropriétés →</Link>
+              </li>
+            </ul>
             <h3 className="text-sm font-semibold uppercase tracking-widest text-gold">Zones desservies</h3>
             <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
               {CITIES.slice(0, 8).map((c) => (

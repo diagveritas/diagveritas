@@ -5,6 +5,8 @@ import { CITIES } from "@/lib/cities-data";
 import { GUIDES } from "@/lib/guides-data";
 import { CallbackCta } from "@/components/callback-cta";
 import { Breadcrumbs, breadcrumbJsonLd } from "@/components/breadcrumbs";
+import { CoproDetails } from "@/components/copro-details";
+import { coproPage } from "@/lib/copro-content";
 
 export const Route = createFileRoute("/diagnostics/$slug")({
   loader: ({ params }) => {
@@ -36,7 +38,8 @@ export const Route = createFileRoute("/diagnostics/$slug")({
             "@type": "Service",
             name: diag.name,
             description: diag.description,
-            provider: { "@type": "LocalBusiness", name: "DIAG VERITAS" },
+            provider: { "@type": "LocalBusiness", name: "DIAG VERITAS", url: "https://diagveritas.fr" },
+            url: `https://diagveritas.fr/diagnostics/${diag.slug}`,
             areaServed: ["Île-de-France", "Seine-Saint-Denis", "Oise"],
             offers: {
               "@type": "Offer",
@@ -102,6 +105,7 @@ function DiagnosticDetail() {
   const Icon = diag.icon;
   const others = DIAGNOSTICS.filter((d) => d.slug !== diag.slug);
   const faq = DIAGNOSTIC_FAQ[diag.slug] ?? [];
+  const copro = coproPage(diag.slug);
 
   return (
     <div>
@@ -121,12 +125,12 @@ function DiagnosticDetail() {
             <div>
               <div className="text-xs uppercase tracking-[0.25em] text-gold">Diagnostic</div>
               <h1 className="mt-2 font-display text-3xl leading-tight text-foreground sm:text-5xl">
-                {diag.name}
+                {copro ? copro.h1 : diag.name}
               </h1>
             </div>
           </div>
           <p className="mt-8 max-w-3xl text-base text-muted-foreground sm:text-lg">
-            {diag.description}
+            {copro ? copro.lead : diag.description}
           </p>
         </div>
       </section>
@@ -162,7 +166,9 @@ function DiagnosticDetail() {
           </ul>
         </div>
 
-        <div className="mt-16 rounded-sm border border-gold/30 bg-gradient-to-br from-card to-background p-10 text-center">
+        {copro && <CoproDetails page={copro} />}
+
+        {!copro && <div className="mt-16 rounded-sm border border-gold/30 bg-gradient-to-br from-card to-background p-10 text-center">
           <h2 className="font-display text-2xl text-foreground sm:text-3xl">
             Besoin d'un devis pour ce diagnostic ?
           </h2>
@@ -181,7 +187,7 @@ function DiagnosticDetail() {
               <Phone className="h-4 w-4" /> {CONTACT.phone}
             </a>
           </div>
-        </div>
+        </div>}
       </section>
 
       {faq.length > 0 && (

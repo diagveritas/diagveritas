@@ -100,8 +100,8 @@ function AboutPage() {
               },
               {
                 icon: Award,
-                title: "Accréditation COFRAC",
-                text: "Organisme accrédité selon la norme NF EN ISO/IEC 17024 pour la certification de personnes.",
+                title: "Organisme certificateur accrédité",
+                text: "Certification délivrée par un organisme accrédité COFRAC selon la norme NF EN ISO/IEC 17024 pour la certification de personnes.",
               },
               {
                 icon: ShieldCheck,

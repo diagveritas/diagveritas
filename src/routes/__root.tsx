@@ -171,7 +171,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           ],
           hasCredential: [
             { "@type": "EducationalOccupationalCredential", name: "Certification Bureau Veritas" },
-            { "@type": "EducationalOccupationalCredential", name: "Accréditation COFRAC" }
+            { "@type": "EducationalOccupationalCredential", name: "Certification délivrée par un organisme accrédité COFRAC" }
           ],
         }),
       },

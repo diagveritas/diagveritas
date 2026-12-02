@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { to: "/", label: "Accueil" },
   { to: "/diagnostics", label: "Diagnostics" },
+  { to: "/coproprietes", label: "Copropriétés" },
   { to: "/simulateur", label: "Simulateur" },
   { to: "/zones", label: "Zones" },
   { to: "/guides", label: "Guides" },
@@ -30,7 +31,7 @@ export function SiteHeader() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.to}
