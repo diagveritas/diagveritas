@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { CONTACT, DIAGNOSTICS } from "@/lib/diagnostics-data";
 import { CONSTRUCTION_PERIODS, COPRO_SLUGS } from "@/lib/copro-content";
 import { track } from "@/lib/track";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/devis")({
   validateSearch: z.object({ diagnostics: z.string().optional() }),
@@ -126,17 +127,7 @@ function DevisPage() {
     setSubmitError(null);
     setLoading(true);
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          access_key: "a8207abe-c423-4c40-b3dd-121dffb41bdd",
-          subject: `Nouvelle demande de devis — ${d.name}`,
-          from_name: "DIAG VERITAS — Demande de devis",
-          replyto: d.email,
+      const fields: Record<string, string> = {
           Nom: d.name,
           Email: d.email,
           Téléphone: d.phone,
@@ -168,12 +159,32 @@ function DevisPage() {
             ? { "Nombre de lots principaux": (fd.get("coproLots") as string) || "non précisé" }
             : {}),
           Message: d.message || "(aucun)",
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json?.success) {
-        throw new Error("send_failed");
+      };
+      let emailOk = false;
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+          access_key: "a8207abe-c423-4c40-b3dd-121dffb41bdd",
+          subject: `Nouvelle demande de devis — ${d.name}`,
+          from_name: "DIAG VERITAS — Demande de devis",
+          replyto: d.email,
+            ...fields,
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        emailOk = res.ok && !!json?.success;
+        if (!emailOk) console.error("[devis] Web3Forms", res.status, json?.message);
+      } catch (err) {
+        console.error("[devis] Web3Forms network error", err);
       }
+      const { error: dbError } = await supabase.from("quote_requests").insert({
+        name: d.name, email: d.email, phone: d.phone, property_type: d.propertyType,
+        address: d.address, diagnostics: d.diagnostics.join(", "), email_sent: emailOk, details: fields,
+      });
+      if (dbError) console.error("[devis] save failed", dbError.message);
+      if (!emailOk && dbError) throw new Error("send_failed");
       setSent(true);
       track("quote_submit", { diagnostics: d.diagnostics.length, propertyType: d.propertyType, copro: showCopro });
     } catch {

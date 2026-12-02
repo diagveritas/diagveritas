@@ -14,7 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      quote_requests: {
+        Row: {
+          address: string | null
+          created_at: string
+          details: NonNullable<Json>
+          diagnostics: string | null
+          email: string
+          email_sent: boolean
+          id: string
+          name: string
+          phone: string
+          property_type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          diagnostics?: string | null
+          email: string
+          email_sent?: boolean
+          id?: string
+          name: string
+          phone: string
+          property_type?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          details?: NonNullable<Json>
+          diagnostics?: string | null
+          email?: string
+          email_sent?: boolean
+          id?: string
+          name?: string
+          phone?: string
+          property_type?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

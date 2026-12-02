@@ -12,3 +12,4 @@
 ## Project rules
 - Copropriété pages (PPPT, DTG, DPE immeuble) render long-form content from `src/lib/copro-content.ts` inside the shared `/diagnostics/$slug` route — keeps URLs unchanged while giving these pages unique content.
 - `/interventions-copropriete` lists only entries in `src/lib/interventions-data.ts` and stays noindex while empty — real client references only, never invented.
+- Quote form (`/devis`) sends via Web3Forms from the browser AND saves a copy in `quote_requests` (anon insert-only); success shown if either works — no lead is lost when the email service fails.
