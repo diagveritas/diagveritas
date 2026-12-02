@@ -55,6 +55,9 @@ function DevisPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const search = Route.useSearch();
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [propertyType, setPropertyType] = useState("");
+  const [heatingMode, setHeatingMode] = useState("");
+  const [hotWaterMode, setHotWaterMode] = useState("");
 
   useEffect(() => {
     const slugs = (search.diagnostics ?? "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -67,6 +70,10 @@ function DevisPage() {
   const showCopro = coproNames.some((n) => selected.has(n));
   const comboNames = [label("pppt"), label("dpe-immeuble")];
   const comboChecked = comboNames.every((n) => selected.has(n));
+  const isApartment = propertyType === "Appartement";
+  const showHeatingShares = isApartment && (heatingMode === "Collectif" || heatingMode === "Mixte");
+  const showHotWaterShares = hotWaterMode === "Collective" || hotWaterMode === "Mixte";
+  const showLotsOnly = propertyType === "Immeuble" && !showCopro;
 
   function toggle(name: string, on: boolean) {
     setSelected((prev) => {
@@ -150,6 +157,17 @@ function DevisPage() {
                 "Copro — chauffage": (fd.get("coproHeating") as string) || "non précisé",
                 "Copro — syndic": (fd.get("coproSyndic") as string) || "non précisé",
               }
+            : {}),
+          "Mode de chauffage": (fd.get("heatingMode") as string) || "non précisé",
+          "Type de chauffage": (fd.get("heatingType") as string) || "non précisé",
+          ...(showHeatingShares ? { "Tantièmes chauffage": shares(fd, "heatingShares") } : {}),
+          "Eau chaude sanitaire": (fd.get("hotWaterMode") as string) || "non précisé",
+          ...(showHotWaterShares ? { "Tantièmes eau chaude": shares(fd, "hotWaterShares") } : {}),
+          ...(isApartment
+            ? { "Numéro de lot de copropriété": (fd.get("lotNumber") as string) || "non précisé" }
+            : {}),
+          ...(showLotsOnly
+            ? { "Nombre de lots principaux": (fd.get("coproLots") as string) || "non précisé" }
             : {}),
           Message: d.message || "(aucun)",
         }),
@@ -253,6 +271,7 @@ function DevisPage() {
                     id="devis-propertyType"
                     name="propertyType"
                     defaultValue=""
+                    onChange={(e) => setPropertyType(e.target.value)}
                     className="mt-2 w-full rounded-sm border border-gold/30 bg-background px-4 py-3 text-sm text-foreground focus:border-gold focus:outline-none"
                   >
                     <option value="">Sélectionnez</option>
@@ -295,6 +314,33 @@ function DevisPage() {
                   error={errors.address}
                   className="sm:col-span-2"
                 />
+                {isApartment && <Field label="Numéro de lot de copropriété" name="lotNumber" />}
+                {showLotsOnly && <Field label="Nombre de lots principaux" name="coproLots" />}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-display text-lg text-gold">Chauffage & eau chaude</h3>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <SelectField
+                  label="Mode de chauffage"
+                  name="heatingMode"
+                  options={["Individuel", "Collectif", "Mixte", "Aucun chauffage", "Inconnu"]}
+                  onChange={setHeatingMode}
+                />
+                <SelectField
+                  label="Type de chauffage"
+                  name="heatingType"
+                  options={["Électrique", "Gaz", "Fioul", "Pompe à chaleur", "Réseau de chaleur urbain", "Bois / Granulés", "Autre", "Inconnu"]}
+                />
+                {showHeatingShares && <Shares label="Tantièmes de chauffage" name="heatingShares" />}
+                <SelectField
+                  label="Production d'eau chaude sanitaire"
+                  name="hotWaterMode"
+                  options={["Individuelle", "Collective", "Mixte", "Inconnue"]}
+                  onChange={setHotWaterMode}
+                />
+                {showHotWaterShares && <Shares label="Tantièmes d'eau chaude sanitaire" name="hotWaterShares" />}
               </div>
             </div>
 
@@ -396,13 +442,70 @@ function label(slug: string) {
   return d ? d.name.split("—")[0].trim() : slug;
 }
 
-function SelectField({ label: text, name, options }: { label: string; name: string; options: string[] }) {
+function shares(fd: FormData, name: string) {
+  if (fd.get(`${name}Unknown`)) return "Ne connaît pas ses tantièmes";
+  const a = ((fd.get(`${name}Part`) as string) || "").trim();
+  const b = ((fd.get(`${name}Total`) as string) || "").trim();
+  return a || b ? `${a || "?"} / ${b || "?"}` : "non précisé";
+}
+
+function Shares({ label: text, name }: { label: string; name: string }) {
+  const [unknown, setUnknown] = useState(false);
+  return (
+    <div className="sm:col-span-2">
+      <div className="block text-xs uppercase tracking-widest text-gold">{text} (facultatif)</div>
+      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <input
+          name={`${name}Part`}
+          inputMode="numeric"
+          maxLength={10}
+          placeholder="125"
+          aria-label={`${text} — quote-part`}
+          disabled={unknown}
+          className={`${selectCls} mt-0 disabled:opacity-40`}
+        />
+        <span className="text-gold">/</span>
+        <input
+          name={`${name}Total`}
+          inputMode="numeric"
+          maxLength={10}
+          placeholder="10 000"
+          aria-label={`${text} — total`}
+          disabled={unknown}
+          className={`${selectCls} mt-0 disabled:opacity-40`}
+        />
+      </div>
+      <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-foreground/90">
+        <input
+          type="checkbox"
+          name={`${name}Unknown`}
+          checked={unknown}
+          onChange={(e) => setUnknown(e.target.checked)}
+          className="h-4 w-4 accent-[var(--gold)]"
+        />
+        Je ne connais pas mes tantièmes
+      </label>
+    </div>
+  );
+}
+
+function SelectField({
+  label: text,
+  name,
+  options,
+  onChange,
+}: {
+  label: string;
+  name: string;
+  options: string[];
+  onChange?: (v: string) => void;
+}) {
   return (
     <div>
       <label htmlFor={`devis-${name}`} className="block text-xs uppercase tracking-widest text-gold">
         {text}
       </label>
-      <select id={`devis-${name}`} name={name} defaultValue="" className={selectCls}>
+      <select id={`devis-${name}`} name={name} defaultValue="" onChange={(e) => onChange?.(e.target.value)} className={selectCls}>
         <option value="">Sélectionnez</option>
         {options.map((o) => (
           <option key={o}>{o}</option>
