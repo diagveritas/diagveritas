@@ -71,7 +71,8 @@ function DevisPage() {
   const comboNames = [label("pppt"), label("dpe-immeuble")];
   const comboChecked = comboNames.every((n) => selected.has(n));
   const isApartment = propertyType === "Appartement";
-  const showHeatingShares = isApartment && (heatingMode === "Collectif" || heatingMode === "Mixte");
+  const showHeatingShares = heatingMode === "Collectif" || heatingMode === "Mixte";
+  const showLotShares = isApartment || showHeatingShares;
   const showHotWaterShares = hotWaterMode === "Collective" || hotWaterMode === "Mixte";
   const showLotsOnly = propertyType === "Immeuble" && !showCopro;
 
@@ -160,6 +161,7 @@ function DevisPage() {
             : {}),
           "Mode de chauffage": (fd.get("heatingMode") as string) || "non précisé",
           "Type de chauffage": (fd.get("heatingType") as string) || "non précisé",
+          ...(showLotShares ? { "Tantièmes du lot (copropriété)": shares(fd, "lotShares") } : {}),
           ...(showHeatingShares ? { "Tantièmes chauffage": shares(fd, "heatingShares") } : {}),
           "Eau chaude sanitaire": (fd.get("hotWaterMode") as string) || "non précisé",
           ...(showHotWaterShares ? { "Tantièmes eau chaude": shares(fd, "hotWaterShares") } : {}),
@@ -333,6 +335,7 @@ function DevisPage() {
                   name="heatingType"
                   options={["Électrique", "Gaz", "Fioul", "Pompe à chaleur", "Réseau de chaleur urbain", "Bois / Granulés", "Autre", "Inconnu"]}
                 />
+                {showLotShares && <Shares label="Tantièmes du lot / copropriété" name="lotShares" />}
                 {showHeatingShares && <Shares label="Tantièmes de chauffage" name="heatingShares" />}
                 <SelectField
                   label="Production d'eau chaude sanitaire"
