@@ -57,7 +57,6 @@ function DevisPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [propertyType, setPropertyType] = useState("");
   const [heatingMode, setHeatingMode] = useState("");
-  const [hotWaterMode, setHotWaterMode] = useState("");
 
   useEffect(() => {
     const slugs = (search.diagnostics ?? "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -73,7 +72,6 @@ function DevisPage() {
   const isApartment = propertyType === "Appartement";
   const showHeatingShares = heatingMode === "Collectif" || heatingMode === "Mixte";
   const showLotShares = isApartment || showHeatingShares;
-  const showHotWaterShares = hotWaterMode === "Collective" || hotWaterMode === "Mixte";
   const showLotsOnly = propertyType === "Immeuble" && !showCopro;
 
   function toggle(name: string, on: boolean) {
@@ -162,9 +160,7 @@ function DevisPage() {
           "Mode de chauffage": (fd.get("heatingMode") as string) || "non précisé",
           "Type de chauffage": (fd.get("heatingType") as string) || "non précisé",
           ...(showLotShares ? { "Tantièmes du lot (copropriété)": shares(fd, "lotShares") } : {}),
-          ...(showHeatingShares ? { "Tantièmes chauffage": shares(fd, "heatingShares") } : {}),
           "Eau chaude sanitaire": (fd.get("hotWaterMode") as string) || "non précisé",
-          ...(showHotWaterShares ? { "Tantièmes eau chaude": shares(fd, "hotWaterShares") } : {}),
           ...(isApartment
             ? { "Numéro de lot de copropriété": (fd.get("lotNumber") as string) || "non précisé" }
             : {}),
@@ -336,14 +332,11 @@ function DevisPage() {
                   options={["Électrique", "Gaz", "Fioul", "Pompe à chaleur", "Réseau de chaleur urbain", "Bois / Granulés", "Autre", "Inconnu"]}
                 />
                 {showLotShares && <Shares label="Tantièmes du lot / copropriété" name="lotShares" />}
-                {showHeatingShares && <Shares label="Tantièmes de chauffage" name="heatingShares" />}
                 <SelectField
                   label="Production d'eau chaude sanitaire"
                   name="hotWaterMode"
                   options={["Individuelle", "Collective", "Mixte", "Inconnue"]}
-                  onChange={setHotWaterMode}
                 />
-                {showHotWaterShares && <Shares label="Tantièmes d'eau chaude sanitaire" name="hotWaterShares" />}
               </div>
             </div>
 
