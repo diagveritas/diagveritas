@@ -60,7 +60,7 @@ describe("recommandation des diagnostics", () => {
   });
 });
 
-import { zoneFromCode, communeInsee } from "@/lib/termites-zone";
+import { zoneFromCode, communeInsee, pickCommune, type GeoCandidate } from "@/lib/termites-zone";
 
 describe("zone termites (données Cerema)", () => {
   it("O = commune entière, P = partielle, N = aucun arrêté, sinon inconnu", () => {
@@ -73,5 +73,29 @@ describe("zone termites (données Cerema)", () => {
   it("les arrondissements sont rattachés à leur commune", () => {
     expect(communeInsee("75111")).toBe("75056");
     expect(communeInsee("93048")).toBe("93048");
+  });
+});
+
+describe("choix de la commune à partir de l'adresse saisie", () => {
+  const c = (city: string, postcode: string, citycode: string, score = 0.9): GeoCandidate => ({
+    city, postcode, citycode, score, lon: 2.4, lat: 48.9,
+  });
+  it("ville seule : la commune dont le nom est saisi, pas une rue homonyme ailleurs", () => {
+    expect(pickCommune("Meaux", [c("Pacé", "35740", "35210", 0.96), c("Meaux", "77100", "77284")])?.citycode).toBe("77284");
+    expect(pickCommune("Drancy", [c("Drancy", "93700", "93029")])?.citycode).toBe("93029");
+  });
+  it("homonymes sans code postal : commune de la zone d'intervention", () => {
+    expect(pickCommune("Saint-Denis", [c("Saint-Denis", "97400", "97411"), c("Saint-Denis", "93200", "93066")])?.citycode).toBe("93066");
+    expect(pickCommune("St Denis", [c("Saint-Denis", "97400", "97411"), c("Saint-Denis", "93200", "93066")])?.citycode).toBe("93066");
+  });
+  it("le code postal saisi l'emporte", () => {
+    expect(pickCommune("Saint-Denis 97400", [c("Saint-Denis", "93200", "93066"), c("Saint-Denis", "97400", "97411")])?.citycode).toBe("97411");
+  });
+  it("la ville écrite en dernier l'emporte sur un nom de rue", () => {
+    expect(pickCommune("10 rue de Paris Montreuil", [c("Paris", "75011", "75111"), c("Montreuil", "93100", "93048")])?.citycode).toBe("93048");
+  });
+  it("sans ville reconnaissable ou avec plusieurs communes possibles : aucune réponse", () => {
+    expect(pickCommune("rue de la paix", [c("Cherbourg-en-Cotentin", "50100", "50129", 0.98)])).toBeNull();
+    expect(pickCommune("Saint-Ouen", [c("Saint-Ouen-sur-Seine", "93400", "93070"), c("Saint-Ouen-l'Aumône", "95310", "95572")])).toBeNull();
   });
 });

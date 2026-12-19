@@ -152,7 +152,7 @@ function DevisPage() {
 
   useEffect(() => {
     const q = address.trim();
-    if (!isSale || q.length < 8) {
+    if (!isSale || q.length < 3) {
       setTermite({ loading: false, result: null });
       return;
     }
@@ -1010,7 +1010,9 @@ function TermiteNotice({ loading, result }: { loading: boolean; result: TermiteR
     } else if (result.zone === "partial") {
       text = `${place} : commune partiellement concernée par un arrêté préfectoral termites${date}. ${TERMITE_VERIFY}.`;
     } else {
-      text = `Zone termites : ${TERMITE_VERIFY.toLowerCase()}.`;
+      text = result.insee
+        ? `${place} : donnée officielle indisponible. ${TERMITE_VERIFY}.`
+        : `Commune non reconnue : précisez la ville et le code postal pour la vérification automatique. ${TERMITE_VERIFY}.`;
     }
   }
   return (
