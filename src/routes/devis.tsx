@@ -15,6 +15,7 @@ import {
   Building2,
   Sparkles,
   ChevronDown,
+  Bug,
   type LucideIcon,
 } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
@@ -30,6 +31,13 @@ import {
   NO_GAS,
   type RecoStatus,
 } from "@/lib/devis-recommendations";
+import {
+  lookupTermiteZone,
+  termiteLabel,
+  TERMITE_VERIFY,
+  UNKNOWN_TERMITE,
+  type TermiteResult,
+} from "@/lib/termites-zone";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
 import { supabase } from "@/integrations/supabase/client";
@@ -115,7 +123,6 @@ const EMPTY_ANSWERS = {
   copro: "",
   elec: "",
   gas: "",
-  termites: "",
   dpeClass: "",
   heatingMode: "",
 };
@@ -133,6 +140,46 @@ function DevisPage() {
   // Choix faits à la main par le client : ils priment sur la présélection automatique.
   const [manual, setManual] = useState<Record<string, boolean>>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const [address, setAddress] = useState("");
+  // Zone termites : vérifiée automatiquement à partir de l'adresse (vente uniquement).
+  const [termite, setTermite] = useState<{ loading: boolean; result: TermiteResult | null }>({
+    loading: false,
+    result: null,
+  });
+  const isSale = a.project === "Vente";
+  const termiteZone = termite.result?.zone ?? "unknown";
+  const lastZone = useRef<string | null>(null);
+
+  useEffect(() => {
+    const q = address.trim();
+    if (!isSale || q.length < 8) {
+      setTermite({ loading: false, result: null });
+      return;
+    }
+    const ctrl = new AbortController();
+    setTermite({ loading: true, result: null });
+    const timer = setTimeout(() => {
+      lookupTermiteZone(q, ctrl.signal)
+        .then((result) => setTermite({ loading: false, result }))
+        .catch(() => {
+          if (!ctrl.signal.aborted) setTermite({ loading: false, result: UNKNOWN_TERMITE });
+        });
+    }, 700);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [address, isSale]);
+
+  // Nouvelle adresse, nouveau résultat : la présélection termites suit de nouveau la vérification.
+  useEffect(() => {
+    if (!termite.result) return;
+    const zone = termite.result.zone;
+    if (lastZone.current !== null && lastZone.current !== zone) {
+      setManual(({ termites: _dropped, ...rest }) => rest);
+    }
+    lastZone.current = zone;
+  }, [termite.result]);
 
   const set = (key: keyof typeof EMPTY_ANSWERS) => (value: string) =>
     setA((prev) => ({ ...prev, [key]: value }));
@@ -153,7 +200,7 @@ function DevisPage() {
     setManual((prev) => ({ ...prev, ...Object.fromEntries(slugs.map((x) => [x, true])) }));
   }, [search.diagnostics]);
 
-  const recos = useMemo(() => recommend(a, new Date().getFullYear()), [a]);
+  const recos = useMemo(() => recommend({ ...a, termites: termiteZone }, new Date().getFullYear()), [a, termiteZone]);
   const recoByKey = new Map(recos.map((r) => [r.key, r]));
   const isOn = (key: string) => manual[key] ?? recoByKey.get(key)?.status === "required";
   const groups = (["required", "potential", "extra"] as const).map((status) => ({
@@ -177,7 +224,7 @@ function DevisPage() {
   const showLotShares = isApartment || showHeatingShares;
   const showLotsOnly = propertyType === "Immeuble" && !showCopro;
   const showElecGas = regulated && !commercial;
-  const showTermites = project === "Vente";
+  const showTermites = isSale;
   const showDpeClass = project === "Vente" && (propertyType === "Maison" || propertyType === "Immeuble");
 
   function toggle(keys: string[], on: boolean) {
@@ -263,7 +310,16 @@ function DevisPage() {
           ...(showElecGas
             ? { "Installation électrique": opt("elec"), "Installation de gaz": opt("gas") }
             : {}),
-          ...(showTermites ? { "Commune sous arrêté termites": opt("termites") } : {}),
+          ...(showTermites
+            ? {
+                "Commune détectée": termite.result?.insee
+                  ? `${termite.result.commune} (${termite.result.postcode}, INSEE ${termite.result.insee})`
+                  : "non identifiée",
+                "Arrêté préfectoral termites (vérification automatique Cerema)": termiteLabel(
+                  termite.result ?? UNKNOWN_TERMITE,
+                ),
+              }
+            : {}),
           ...(showDpeClass ? { "Classe DPE actuelle": opt("dpeClass") } : {}),
           ...(regulated
             ? {
@@ -514,8 +570,12 @@ function DevisPage() {
                     name="address"
                     error={errors.address}
                     className="sm:col-span-2"
+                    onChange={setAddress}
                     required
                   />
+                  {showTermites && (termite.loading || termite.result) && (
+                    <TermiteNotice loading={termite.loading} result={termite.result} />
+                  )}
                   {isApartment && <Field label="Numéro de lot de copropriété" name="lotNumber" />}
                   {showLotsOnly && <Field label="Nombre de lots principaux" name="coproLots" />}
                 </div>
@@ -556,15 +616,6 @@ function DevisPage() {
                           onChange={set("gas")}
                         />
                       </>
-                    )}
-                    {showTermites && (
-                      <SelectField
-                        label="Commune sous arrêté préfectoral termites ?"
-                        name="termites"
-                        options={YES_NO_UNKNOWN}
-                        value={a.termites}
-                        onChange={set("termites")}
-                      />
                     )}
                     {showDpeClass && (
                       <SelectField
@@ -943,6 +994,47 @@ function Shares({ label: text, name }: { label: string; name: string }) {
         />
         Je ne connais pas mes tantièmes
       </label>
+    </div>
+  );
+}
+
+function TermiteNotice({ loading, result }: { loading: boolean; result: TermiteResult | null }) {
+  const place = result?.insee ? `${result.commune} (${result.postcode})` : "";
+  const date = result?.decreeDate ? ` (arrêté du ${result.decreeDate})` : "";
+  let text = "Vérification de la zone termites…";
+  if (!loading && result) {
+    if (result.zone === "yes") {
+      text = `${place} : commune couverte par un arrêté préfectoral termites${date}. Le diagnostic termites est présélectionné.`;
+    } else if (result.zone === "no") {
+      text = `${place} : aucun arrêté préfectoral termites recensé. Le diagnostic termites n'est pas présélectionné.`;
+    } else if (result.zone === "partial") {
+      text = `${place} : commune partiellement concernée par un arrêté préfectoral termites${date}. ${TERMITE_VERIFY}.`;
+    } else {
+      text = `Zone termites : ${TERMITE_VERIFY.toLowerCase()}.`;
+    }
+  }
+  return (
+    <div
+      role="status"
+      data-testid="termite-notice"
+      className="flex items-start gap-3 rounded-sm border border-gold/20 bg-background/40 px-4 py-3 text-xs text-muted-foreground sm:col-span-2"
+    >
+      {loading ? (
+        <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-gold" aria-hidden />
+      ) : (
+        <Bug className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />
+      )}
+      <p>
+        <span className="text-foreground">{text}</span>{" "}
+        {!loading && result?.decreeUrl && (
+          <a href={result.decreeUrl} target="_blank" rel="noopener noreferrer" className="text-gold underline">
+            Consulter l'arrêté
+          </a>
+        )}
+        {!loading && result && result.zone !== "unknown" && (
+          <span className="block pt-1">Source officielle : Cerema, base nationale des arrêtés préfectoraux termites.</span>
+        )}
+      </p>
     </div>
   );
 }

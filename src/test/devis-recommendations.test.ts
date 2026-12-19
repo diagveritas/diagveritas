@@ -3,7 +3,7 @@ import { recommend, AUDIT_KEY, type RecoInput } from "@/lib/devis-recommendation
 
 const base: RecoInput = {
   project: "Vente", propertyType: "Appartement", constructionPeriod: "De 1949 à 1974", constructionYear: "",
-  copro: "Oui", elec: "Plus de 15 ans", gas: "Pas de gaz", termites: "Non", dpeClass: "",
+  copro: "Oui", elec: "Plus de 15 ans", gas: "Pas de gaz", termites: "no", dpeClass: "",
 };
 const run = (o: Partial<RecoInput>) => {
   const r = recommend({ ...base, ...o }, 2026);
@@ -26,14 +26,16 @@ describe("recommandation des diagnostics", () => {
     expect(run({ constructionPeriod: "De 2001 à 2012" })["amiante"]).toBeUndefined();
   });
   it("« Je ne sais pas » n'efface jamais une obligation possible", () => {
-    const r = run({ elec: "Je ne sais pas", gas: "Je ne sais pas", termites: "Je ne sais pas", copro: "Je ne sais pas", constructionPeriod: "Année inconnue" });
+    const r = run({ elec: "Je ne sais pas", gas: "Je ne sais pas", termites: "unknown", copro: "Je ne sais pas", constructionPeriod: "Année inconnue" });
     for (const k of ["electricite", "gaz", "termites", "loi-carrez", "plomb", "amiante"]) expect(r[k]).toBe("potential");
   });
   it("ERP et termites jamais déclarés d'office", () => {
     expect(run({})["erp"]).toBe("potential");
     expect(run({})["termites"]).toBeUndefined();
-    expect(run({ termites: "Oui" })["termites"]).toBe("required");
-    expect(run({ project: "Location", termites: "Oui" })["termites"]).toBeUndefined();
+    expect(run({ termites: "yes" })["termites"]).toBe("required");
+    expect(run({ termites: "partial" })["termites"]).toBe("potential");
+    expect(run({ termites: "unknown" })["termites"]).toBe("potential");
+    expect(run({ project: "Location", termites: "yes" })["termites"]).toBeUndefined();
   });
   it("Carrez en vente, Boutin en location", () => {
     expect(run({ project: "Location" })["loi-carrez"]).toBeUndefined();
@@ -55,5 +57,21 @@ describe("recommandation des diagnostics", () => {
   });
   it("autre prestation : aucune recommandation réglementaire", () => {
     expect(recommend({ ...base, project: "Autre prestation" }, 2026)).toEqual([]);
+  });
+});
+
+import { zoneFromCode, communeInsee } from "@/lib/termites-zone";
+
+describe("zone termites (données Cerema)", () => {
+  it("O = commune entière, P = partielle, N = aucun arrêté, sinon inconnu", () => {
+    expect(zoneFromCode("O")).toBe("yes");
+    expect(zoneFromCode("P")).toBe("partial");
+    expect(zoneFromCode("N")).toBe("no");
+    expect(zoneFromCode(" ")).toBe("unknown");
+    expect(zoneFromCode(null)).toBe("unknown");
+  });
+  it("les arrondissements sont rattachés à leur commune", () => {
+    expect(communeInsee("75111")).toBe("75056");
+    expect(communeInsee("93048")).toBe("93048");
   });
 });

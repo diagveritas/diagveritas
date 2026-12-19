@@ -14,3 +14,4 @@
 - `/interventions-copropriete` lists only entries in `src/lib/interventions-data.ts` and stays noindex while empty — real client references only, never invented.
 - Quote form (`/devis`) sends via Web3Forms from the browser AND saves a copy in `quote_requests` (anon insert-only); success shown if either works — no lead is lost when the email service fails.
 - Quote-form diagnostic recommendations are a pure function in `src/lib/devis-recommendations.ts`, covered by `src/test/` (run `bunx vitest run`) — regulatory rules stay testable and out of the JSX.
+- Termite decree zone on `/devis` is looked up live in the browser (`src/lib/termites-zone.ts`: Géoplateforme geocoder → Cerema `commune_termite` layer); any failure or ambiguity returns "unknown" — no hardcoded commune list, and the quote request is never blocked.

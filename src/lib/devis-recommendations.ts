@@ -1,4 +1,7 @@
 // Recommandation indicative des diagnostics pour le formulaire /devis.
+import type { TermiteZone } from "./termites-zone";
+import { TERMITE_VERIFY } from "./termites-zone";
+
 // Règle d'or : une réponse inconnue ne vaut jamais « pas d'obligation » → statut "potential".
 
 export type RecoStatus = "required" | "potential" | "extra";
@@ -11,7 +14,8 @@ export interface RecoInput {
   copro: string;
   elec: string;
   gas: string;
-  termites: string;
+  /** Résultat de la vérification officielle (Cerema), jamais une réponse saisie par le client. */
+  termites: TermiteZone;
   dpeClass: string;
 }
 
@@ -147,10 +151,12 @@ export function recommend(a: RecoInput, currentYear: number): Reco[] {
 
   // Termites (vente uniquement)
   if (sale) {
-    if (a.termites === "Oui") {
-      add("termites", "required", "Vente dans une commune couverte par un arrêté préfectoral termites.");
-    } else if (a.termites !== "Non") {
-      add("termites", "potential", `${VERIFY} : obligatoire uniquement si la commune est couverte par un arrêté préfectoral termites.`);
+    if (a.termites === "yes") {
+      add("termites", "required", "Vente d'un bien situé dans une commune couverte par un arrêté préfectoral termites (source : Cerema).");
+    } else if (a.termites === "partial") {
+      add("termites", "potential", `Commune partiellement concernée par un arrêté préfectoral termites. ${TERMITE_VERIFY} selon le périmètre exact de l'arrêté.`);
+    } else if (a.termites !== "no") {
+      add("termites", "potential", `${TERMITE_VERIFY} : obligatoire uniquement si le bien se situe dans une zone couverte par un arrêté préfectoral termites.`);
     }
   }
 
