@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Building2,
   Sparkles,
+  ChevronDown,
   type LucideIcon,
 } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
@@ -126,6 +127,8 @@ function DevisPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const search = Route.useSearch();
   const [step, setStep] = useState(0);
+  const [showExtras, setShowExtras] = useState(false);
+  const [showPropertyDetails, setShowPropertyDetails] = useState(false);
   const [a, setA] = useState(EMPTY_ANSWERS);
   // Choix faits à la main par le client : ils priment sur la présélection automatique.
   const [manual, setManual] = useState<Record<string, boolean>>({});
@@ -133,6 +136,16 @@ function DevisPage() {
 
   const set = (key: keyof typeof EMPTY_ANSWERS) => (value: string) =>
     setA((prev) => ({ ...prev, [key]: value }));
+
+  function selectPropertyType(value: string) {
+    setA((prev) => ({
+      ...prev,
+      propertyType: value,
+      ...(value === "Appartement" && prev.propertyType !== "Appartement" && !prev.copro
+        ? { copro: "Oui" }
+        : {}),
+    }));
+  }
 
   useEffect(() => {
     const slugs = (search.diagnostics ?? "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -147,6 +160,9 @@ function DevisPage() {
     status,
     items: CATALOG.filter((i) => (recoByKey.get(i.key)?.status ?? "extra") === status),
   }));
+  const selectedExtraCount = CATALOG.filter(
+    (item) => (recoByKey.get(item.key)?.status ?? "extra") === "extra" && isOn(item.key),
+  ).length;
   const packKeys = recos.filter((r) => r.status !== "extra").map((r) => r.key);
   const packDone = packKeys.length > 0 && packKeys.every(isOn);
 
@@ -373,6 +389,9 @@ function DevisPage() {
                   </li>
                 ))}
               </ol>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Les champs marqués * sont obligatoires. Tous les autres sont facultatifs.
+              </p>
             </div>
 
             {submitError && (
@@ -439,13 +458,15 @@ function DevisPage() {
                       htmlFor="devis-propertyType"
                       className="block text-xs uppercase tracking-widest text-gold"
                     >
-                      Type de bien
+                      Type de bien *
                     </label>
                     <select
                       id="devis-propertyType"
                       name="propertyType"
                       value={propertyType}
-                      onChange={(e) => set("propertyType")(e.target.value)}
+                      onChange={(e) => selectPropertyType(e.target.value)}
+                      required
+                      aria-invalid={errors.propertyType ? true : undefined}
                       className={selectCls}
                     >
                       <option value="">Sélectionnez</option>
@@ -482,7 +503,7 @@ function DevisPage() {
                     )}
                   </div>
                   <Field
-                    label="Année exacte (si connue)"
+                    label="Année exacte"
                     name="constructionYear"
                     error={errors.constructionYear}
                     onChange={set("constructionYear")}
@@ -493,6 +514,7 @@ function DevisPage() {
                     name="address"
                     error={errors.address}
                     className="sm:col-span-2"
+                    required
                   />
                   {isApartment && <Field label="Numéro de lot de copropriété" name="lotNumber" />}
                   {showLotsOnly && <Field label="Nombre de lots principaux" name="coproLots" />}
@@ -557,26 +579,50 @@ function DevisPage() {
                 </div>
               )}
 
-              <div>
-                <h3 className="font-display text-lg text-gold">Chauffage & eau chaude</h3>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <SelectField
-                    label="Mode de chauffage"
-                    name="heatingMode"
-                    options={["Individuel", "Collectif", "Mixte", "Aucun chauffage", "Inconnu"]}
-                    onChange={set("heatingMode")}
+              <div className="rounded-sm border border-gold/20 bg-background/40">
+                <button
+                  type="button"
+                  onClick={() => setShowPropertyDetails((open) => !open)}
+                  aria-expanded={showPropertyDetails}
+                  aria-controls="devis-precisions-facultatives"
+                  className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 text-left sm:p-5"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-display text-lg text-gold">
+                      Chauffage, eau chaude & tantièmes
+                    </span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      Facultatif — à compléter si vous avez ces informations.
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={cn("h-5 w-5 shrink-0 text-gold transition-transform", showPropertyDetails && "rotate-180")}
                   />
-                  <SelectField
-                    label="Type de chauffage"
-                    name="heatingType"
-                    options={["Électrique", "Gaz", "Fioul", "Pompe à chaleur", "Réseau de chaleur urbain", "Bois / Granulés", "Autre", "Inconnu"]}
-                  />
-                  {showLotShares && <Shares label="Tantièmes du lot / copropriété" name="lotShares" />}
-                  <SelectField
-                    label="Production d'eau chaude sanitaire"
-                    name="hotWaterMode"
-                    options={["Individuelle", "Collective", "Mixte", "Inconnue"]}
-                  />
+                </button>
+                <div
+                  id="devis-precisions-facultatives"
+                  hidden={!showPropertyDetails}
+                  className="border-t border-gold/15 px-4 pb-4 pt-4 sm:px-5 sm:pb-5"
+                >
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <SelectField
+                      label="Mode de chauffage"
+                      name="heatingMode"
+                      options={["Individuel", "Collectif", "Mixte", "Aucun chauffage", "Inconnu"]}
+                      onChange={set("heatingMode")}
+                    />
+                    <SelectField
+                      label="Type de chauffage"
+                      name="heatingType"
+                      options={["Électrique", "Gaz", "Fioul", "Pompe à chaleur", "Réseau de chaleur urbain", "Bois / Granulés", "Autre", "Inconnu"]}
+                    />
+                    {showLotShares && <Shares label="Tantièmes du lot / copropriété" name="lotShares" />}
+                    <SelectField
+                      label="Production d'eau chaude sanitaire"
+                      name="hotWaterMode"
+                      options={["Individuelle", "Collective", "Mixte", "Inconnue"]}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -616,6 +662,33 @@ function DevisPage() {
                   ({ status, items }) =>
                     items.length > 0 && (
                       <div key={status} className="mt-6">
+                        {status === "extra" && regulated && (
+                          <button
+                            type="button"
+                            onClick={() => setShowExtras((open) => !open)}
+                            aria-expanded={showExtras}
+                            aria-controls="prestations-extra"
+                            className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-gold/30 px-4 py-3 text-left text-xs font-semibold uppercase tracking-widest text-gold transition-colors hover:bg-gold/10"
+                          >
+                            <span className="min-w-0">
+                              {showExtras
+                                ? "Masquer les prestations complémentaires"
+                                : "Ajouter d'autres prestations"}
+                              {selectedExtraCount > 0 && (
+                                <span className="mt-1 block normal-case tracking-normal text-muted-foreground">
+                                  {selectedExtraCount} prestation{selectedExtraCount > 1 ? "s" : ""} sélectionnée{selectedExtraCount > 1 ? "s" : ""}
+                                </span>
+                              )}
+                            </span>
+                            <ChevronDown
+                              className={cn("h-4 w-4 shrink-0 transition-transform", showExtras && "rotate-180")}
+                            />
+                          </button>
+                        )}
+                        <div
+                          id={`prestations-${status}`}
+                          hidden={status === "extra" && regulated && !showExtras}
+                        >
                         {regulated && (
                           <div className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-gold/90">
                             {STATUS[status].title}
@@ -679,6 +752,7 @@ function DevisPage() {
                             </label>
                           )}
                         </div>
+                        </div>
                       </div>
                     ),
                 )}
@@ -719,14 +793,15 @@ function DevisPage() {
               <div>
                 <h3 className="font-display text-lg text-gold">Vos coordonnées</h3>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <Field label="Nom & prénom" name="name" error={errors.name} />
-                  <Field label="Téléphone" name="phone" type="tel" error={errors.phone} />
+                  <Field label="Nom & prénom" name="name" error={errors.name} required />
+                  <Field label="Téléphone" name="phone" type="tel" error={errors.phone} required />
                   <Field
                     label="Email"
                     name="email"
                     type="email"
                     error={errors.email}
                     className="sm:col-span-2"
+                    required
                   />
                 </div>
               </div>
@@ -736,7 +811,7 @@ function DevisPage() {
                   htmlFor="devis-message"
                   className="block text-xs uppercase tracking-widest text-gold"
                 >
-                  Message (optionnel)
+                  Message (facultatif)
                 </label>
                 <textarea
                   id="devis-message"
@@ -888,7 +963,7 @@ function SelectField({
   return (
     <div>
       <label htmlFor={`devis-${name}`} className="block text-xs uppercase tracking-widest text-gold">
-        {text}
+        {text} (facultatif)
       </label>
       <select
         id={`devis-${name}`}
@@ -913,6 +988,7 @@ function Field({
   error,
   className,
   onChange,
+  required = false,
 }: {
   label: string;
   name: string;
@@ -920,17 +996,19 @@ function Field({
   error?: string;
   className?: string;
   onChange?: (v: string) => void;
+  required?: boolean;
 }) {
   const id = `devis-${name}`;
   return (
     <div className={className}>
       <label htmlFor={id} className="block text-xs uppercase tracking-widest text-gold">
-        {label}
+        {label} {required ? "*" : "(facultatif)"}
       </label>
       <input
         id={id}
         name={name}
         type={type}
+        required={required}
         onChange={(e) => onChange?.(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
