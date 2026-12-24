@@ -212,7 +212,7 @@ export const DIAGNOSTICS: Diagnostic[] = [
     name: "PPPT — Projet de Plan Pluriannuel de Travaux",
     short: "Plan de travaux obligatoire pour les copropriétés de plus de 15 ans (loi Climat & Résilience).",
     icon: FileText,
-    priceFrom: 690,
+    priceFrom: 590,
     validity: "Actualisation tous les 10 ans",
     obligation: "Copropriétés à usage partiel ou total d'habitation de plus de 15 ans",
     description:
@@ -252,7 +252,7 @@ export const DIAGNOSTICS: Diagnostic[] = [
     name: "DPE Immeuble — DPE collectif",
     short: "DPE à l'échelle de l'immeuble entier — obligatoire pour les bâtiments d'habitation collective (permis avant 2013).",
     icon: Leaf,
-    priceFrom: 490,
+    priceFrom: 450,
     validity: "10 ans",
     obligation: "Habitat collectif, permis de construire déposé avant le 1er janvier 2013",
     description:
@@ -398,7 +398,7 @@ export const DIAGNOSTIC_FAQ: Record<string, { q: string; a: string }[]> = {
     { q: "Le PPPT est-il obligatoire ou facultatif ?", a: "Obligatoire au titre de la loi Climat & Résilience du 22 août 2021 (article 14-2 de la loi de 1965). Il est présenté en AG et actualisé tous les 10 ans, sauf dispense par un DTG récent sans besoin de travaux." },
     { q: "Qui peut réaliser un PPPT ?", a: "Une personne justifiant des compétences fixées par le décret n° 2022-780 (diagnostiqueur, bureau d'études, architecte…). DIAG VERITAS réalise des PPPT en Île-de-France." },
     { q: "Que contient le PPPT ?", a: "État du bâti, analyse énergétique (DPE collectif), liste des travaux nécessaires sur 10 ans hiérarchisés, estimation budgétaire, calendrier." },
-    { q: "Combien coûte un PPPT ?", a: "À partir de 690€ TTC, selon la taille de la copropriété et la complexité — devis sur mesure." },
+    { q: "Combien coûte un PPPT ?", a: "À partir de 590 € TTC pour une copropriété de 2 à 5 lots principaux, jusqu'à 1 990 € TTC pour 31 à 50 lots ; sur devis au-delà. Le pack DPE collectif + PPPT démarre à 890 € TTC et permet jusqu'à 690 € d'économie. Tarifs indicatifs selon la surface, la configuration, le nombre de bâtiments et la complexité." },
   ],
   dtg: [
     { q: "Quand le DTG est-il obligatoire ?", a: "Avant toute mise en copropriété d'un immeuble de plus de 10 ans. Pour une copropriété existante, l'AG décide de le réaliser ; l'administration peut aussi le demander dans le cadre d'une procédure d'insalubrité." },
@@ -412,7 +412,7 @@ export const DIAGNOSTIC_FAQ: Record<string, { q: string; a: string }[]> = {
     { q: "Toutes les copropriétés doivent-elles réaliser un DPE collectif ?", a: "Il concerne les bâtiments d'habitation collective dont le permis de construire a été déposé avant le 1er janvier 2013 : plus de 200 lots depuis 2024, 51 à 200 lots depuis 2025, 50 lots au plus depuis 2026." },
     { q: "DPE collectif ou DPE individuel ?", a: "Le DPE collectif porte sur l'ensemble de l'immeuble. Les DPE individuels par logement restent obligatoires pour vente/location de chaque lot." },
     { q: "Peut-on utiliser le DPE collectif pour un lot ?", a: "Oui, sous conditions strictes (bâtiment homogène), un DPE individuel peut être généré à partir du DPE collectif — c'est un des grands avantages du dispositif." },
-    { q: "Combien coûte un DPE collectif ?", a: "À partir de 490€ TTC pour une petite copropriété, jusqu'à plusieurs milliers d'euros selon la taille et le nombre de bâtiments." },
+    { q: "Combien coûte un DPE collectif ?", a: "À partir de 450 € TTC pour une copropriété de 2 à 5 lots principaux, jusqu'à 1 690 € TTC pour 31 à 50 lots ; sur devis au-delà. Le pack DPE collectif + PPPT démarre à 890 € TTC et permet jusqu'à 690 € d'économie. Tarifs indicatifs selon la surface, la configuration, le nombre de bâtiments et la complexité." },
     { q: "Le DPE immeuble impose-t-il des travaux ?", a: "Non directement, mais il alimente le PPPT et le plan pluriannuel de rénovation énergétique." },
     { q: "Combien de temps est-il valable ?", a: "Il est renouvelé tous les 10 ans, sauf si un DPE réalisé après le 1er juillet 2021 classe le bâtiment en A, B ou C." },
   ],

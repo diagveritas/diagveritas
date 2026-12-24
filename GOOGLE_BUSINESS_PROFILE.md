@@ -35,13 +35,14 @@ Pour chaque service : nom + prix « à partir de » + description courte.
 7. **ERP** — à partir de 25€ — État des Risques et Pollutions (naturels, miniers, technologiques, radon).
 8. **Loi Boutin** — à partir de 79€ — Mesurage surface habitable pour location non meublée.
 9. **Loi Carrez** — à partir de 79€ — Mesurage surface privative pour vente en copropriété.
-10. **PPPT** — à partir de 690€ — Plan Pluriannuel de Travaux (loi Climat & Résilience).
+10. **PPPT** — à partir de 590€ — Plan Pluriannuel de Travaux (loi Climat & Résilience).
 11. **DTG** — à partir de 990€ — Diagnostic Technique Global copropriété.
-12. **DPE collectif** — à partir de 490€ — DPE d'immeuble entier, obligatoire copropriétés.
+12. **DPE collectif** — à partir de 450€ — DPE d'immeuble entier, obligatoire copropriétés.
 13. **RAAT** — à partir de 350€ — Repérage Amiante Avant Travaux (NF X 46-020).
 14. **RAAD** — à partir de 550€ — Repérage Amiante Avant Démolition (exhaustif).
 15. **Pack Vente** — DPE + ERP + électricité + gaz + Carrez, tarif préférentiel.
-16. **Pack Location** — DPE + ERP + Boutin + électricité + gaz, tarif préférentiel.
+16. **Pack copropriété (DPE collectif + PPPT)** — à partir de 890€ — jusqu'à 690€ d'économie.
+17. **Pack Location** — DPE + ERP + Boutin + électricité + gaz, tarif préférentiel.
 
 ## 5. Attributs à activer
 - Devis gratuit ✔

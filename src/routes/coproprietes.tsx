@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CoproSection } from "@/components/copro-section";
+import { CoproPricing } from "@/components/copro-pricing";
 
 const URL = "https://diagveritas.fr/coproprietes";
 const TITLE = "Diagnostics copropriété Île-de-France : PPPT, DTG, DPE collectif";
@@ -26,6 +27,9 @@ function CoproprietesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
       <CoproSection source="coproprietes" headingLevel="h1" />
+      <div className="mx-auto mt-20 max-w-5xl">
+        <CoproPricing source="coproprietes" />
+      </div>
       <div className="mt-16 text-center text-xs uppercase tracking-widest">
         <Link to="/interventions-copropriete" className="text-gold hover:opacity-80">
           Nos interventions en copropriété →

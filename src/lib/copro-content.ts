@@ -124,7 +124,7 @@ export const COPRO_PAGES: Record<CoproPage["slug"], CoproPage> = {
       {
         h2: "Quel est le prix d'un PPPT ?",
         paragraphs: [
-          "Nos PPPT démarrent à partir de 690 € TTC pour une petite copropriété. Le prix dépend du nombre de lots, du nombre de bâtiments, de la complexité des équipements et des documents disponibles. Chaque demande fait l'objet d'un devis personnalisé et gratuit.",
+          "Nos PPPT démarrent à partir de 590 € TTC pour une copropriété de 2 à 5 lots principaux ; le pack DPE collectif + PPPT démarre à 890 € TTC, avec jusqu'à 690 € d'économie. La grille complète par nombre de lots figure ci-dessous. Ces tarifs sont indicatifs : le prix dépend du nombre de lots, de la surface, du nombre de bâtiments, de la complexité des équipements et des documents disponibles. Chaque demande fait l'objet d'un devis personnalisé et gratuit.",
         ],
       },
     ],
@@ -299,7 +299,7 @@ export const COPRO_PAGES: Record<CoproPage["slug"], CoproPage> = {
       {
         h2: "Prix d'un DPE collectif",
         paragraphs: [
-          "Nos DPE collectifs démarrent à partir de 490 € TTC pour une petite copropriété. Le prix dépend du nombre de lots et de bâtiments, du mode de chauffage et du nombre de logements à visiter. Devis gratuit et personnalisé.",
+          "Nos DPE collectifs démarrent à partir de 450 € TTC pour une copropriété de 2 à 5 lots principaux ; le pack DPE collectif + PPPT démarre à 890 € TTC, avec jusqu'à 690 € d'économie. La grille complète par nombre de lots figure ci-dessous. Ces tarifs sont indicatifs : le prix dépend du nombre de lots et de bâtiments, de la surface, du mode de chauffage et du nombre de logements à visiter. Devis gratuit et personnalisé.",
         ],
       },
     ],

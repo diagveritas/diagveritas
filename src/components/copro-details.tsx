@@ -3,6 +3,7 @@ import { Check, Phone } from "lucide-react";
 import { CONTACT } from "@/lib/diagnostics-data";
 import { COPRO_LABELS, COPRO_SLUGS, type CoproPage } from "@/lib/copro-content";
 import { trackCall, trackQuoteCta } from "@/lib/track";
+import { CoproPricing } from "@/components/copro-pricing";
 
 const btn =
   "inline-flex items-center justify-center gap-2 rounded-sm px-6 py-4 text-sm font-semibold uppercase tracking-widest";
@@ -26,7 +27,7 @@ export function CoproCtas({ page }: { page: CoproPage }) {
           onClick={() => trackQuoteCta(`copro:${page.slug}:combo`)}
           className={`${btn} border border-gold/50 text-gold hover:bg-gold/10`}
         >
-          Devis PPPT + DPE collectif
+          Devis pack PPPT + DPE collectif
         </Link>
       )}
       <Link to="/contact" className={`${btn} border border-gold/30 text-foreground hover:border-gold/60`}>
@@ -84,6 +85,8 @@ export function CoproDetails({ page }: { page: CoproPage }) {
         </section>
       )}
 
+      {page.combo && <CoproPricing source={`copro:${page.slug}`} />}
+
       {page.combo && (
         <section className="rounded-sm border border-gold/40 bg-gradient-to-br from-card to-background p-8 sm:p-10">
           <div className="text-xs uppercase tracking-[0.25em] text-gold">Offre combinée</div>
@@ -91,7 +94,8 @@ export function CoproDetails({ page }: { page: CoproPage }) {
           <p className="mt-4 text-muted-foreground">
             Le PPPT s'appuie sur un diagnostic de performance énergétique de l'immeuble. Réaliser les deux
             missions ensemble permet de mutualiser la visite, l'analyse documentaire et les relevés, et
-            d'optimiser le coût global pour la copropriété.
+            d'optimiser le coût global pour la copropriété : jusqu'à 690 € d'économie par rapport aux deux
+            prestations commandées séparément.
           </p>
         </section>
       )}
